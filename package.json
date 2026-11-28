@@ -1,0 +1,13 @@
+{
+  "name": "qrious-utm",
+  "version": "1.0.0",
+  "description": "UTM-tagged QR codes, verified before they print.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build-single.mjs",
+    "start": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=18" }
+}

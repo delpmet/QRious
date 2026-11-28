@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRious — UTM QR codes</title>
+<meta name="description" content="QRious tags a link with UTM parameters, turns it into a QR code, verifies that it scans, and exports PNG or SVG.">
+<meta name="theme-color" content="#e9eaec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QRious — UTM-tagged QR codes, verified before they print">
+<meta property="og:description" content="Add UTM tags to a link, turn it into a QR code, confirm it scans, and export PNG or SVG. Runs entirely in your browser.">
+<meta property="og:url" content="https://delpmet.github.io/QRious/">
+<meta property="og:image" content="https://delpmet.github.io/QRious/docs/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1012'/%3E%3Crect x='7' y='7' width='18' height='18' rx='5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ff4f00'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" class="mark-bg"/>
+        <rect x="7" y="7" width="18" height="18" rx="5" fill="none" class="mark-ring" stroke-width="3"/>
+        <circle cx="16" cy="16" r="3.5" class="mark-dot"/>
+      </svg>
+      QRious
+    </span>
+    <span class="descriptor">Curious where your scans come from? UTM-tagged QR codes, verified before they print.</span>
+  </div>
+</header>
+
+<main class="desk">
+  <div class="form">
+
+    <section class="block" aria-labelledby="h-dest">
+      <h2 id="h-dest">Destination</h2>
+      <label class="field">
+        <span class="lbl">Landing page URL</span>
+        <input id="url" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com/landing-page">
+      </label>
+      <p class="note" id="url-note" hidden></p>
+    </section>
+
+    <section class="block" aria-labelledby="h-tags">
+      <h2 id="h-tags">Campaign tags</h2>
+      <div class="grid2">
+        <label class="field"><span class="lbl">Source <i>required</i></span><input data-utm="utm_source" placeholder="e.g. newsletter"></label>
+        <label class="field"><span class="lbl">Medium <i>required</i></span><input data-utm="utm_medium" placeholder="e.g. qr"></label>
+        <label class="field"><span class="lbl">Campaign <i>required</i></span><input data-utm="utm_campaign" placeholder="e.g. spring-sale"></label>
+        <label class="field"><span class="lbl">Content</span><input data-utm="utm_content" placeholder="optional, e.g. version-a"></label>
+      </div>
+      <p class="hint">Values are lowercased and spaces become hyphens, so reports don't split one source into two.</p>
+      <ul class="issues" id="issues" aria-live="polite"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="h-style">
+      <h2 id="h-style">Style</h2>
+      <div class="pick"><span class="lbl">Pattern</span><div class="seg" data-k="shape" role="radiogroup" aria-label="Pattern"></div></div>
+      <div class="pick"><span class="lbl">Corners</span><div class="seg" data-k="corners" role="radiogroup" aria-label="Corners"></div></div>
+      <div class="pick">
+        <span class="lbl">Colors</span>
+        <div class="swatches">
+          <label class="swatch"><input type="color" data-s="fg"><span>Code</span></label>
+          <label class="swatch"><input type="color" data-s="bg"><span>Background</span></label>
+          <button type="button" class="link" id="reset-colors">Reset</button>
+        </div>
+      </div>
+      <div class="pick">
+        <span class="lbl">Logo</span>
+        <div class="row">
+          <label class="btn secondary file">Upload logo<input type="file" id="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+          <button type="button" class="btn secondary" id="logo-clear" hidden>Remove logo</button>
+        </div>
+        <p class="hint">Optional. PNG, JPG, SVG or WebP, placed in the center.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="readout" aria-label="QR code preview and export">
+    <div class="plate" id="plate"></div>
+
+    <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status-text">Waiting for a link.</span>
+    </div>
+
+    <div class="tagged">
+      <div class="tagged-head">
+        <span class="lbl">Tagged link</span>
+        <button type="button" class="link" id="copy-url">Copy</button>
+      </div>
+      <output id="final-url" class="final-url">–</output>
+    </div>
+
+    <div class="export">
+      <label class="size">Size
+        <select id="export-size">
+          <option value="512">512 px</option>
+          <option value="1024">1024 px</option>
+          <option value="2048">2048 px · print</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="button" class="btn primary" data-export="png">Download PNG</button>
+        <button type="button" class="btn secondary" data-export="svg">Download SVG</button>
+        <button type="button" class="btn secondary" id="copy-png">Copy image</button>
+      </div>
+      <p class="hint" id="frame-hint" hidden>If downloads are blocked in this window, use Copy image.</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>Runs entirely in your browser. Nothing you enter is sent anywhere. QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/qrcode-generator.js"></script>
+<script src="js/utm.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+<script src="vendor/zxing-reader.js" defer></script>
+<script src="vendor/zxing-reader-wasm.js" defer></script>
+</body>
+</html>
